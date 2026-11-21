@@ -9,7 +9,7 @@ let id=0;const pend={};ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&pend
 const send=(method,params={})=>new Promise(r=>{pend[++id]=r;ws.send(JSON.stringify({id,method,params}))});
 const ev=async e=>(await send('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result.result.value;
 await send("Runtime.enable");await send('Page.navigate',{url:`http://localhost:${srv.address().port}/index.html`});
-for(let i=0;i<300&&!(await ev('window.markku!==undefined'));i++)await new Promise(r=>setTimeout(r,200));
+for(let i=0;i<300&&!(await ev('!!(window.markku&&window.markku.ready)'));i++)await new Promise(r=>setTimeout(r,200));
 const sl=()=>ev('document.getElementById("tm").textContent');
 await ev('document.getElementById("pp").click()');await new Promise(r=>setTimeout(r,3000));console.log('after 3s play:',await sl());
 await ev('document.getElementById("pp").click()');const a=await sl();await new Promise(r=>setTimeout(r,1500));console.log('paused holds:',a,await sl());
