@@ -7,6 +7,9 @@
   <title>The Secret Life of Mr. Black (Orange, 1997) - effects, art and
 timing</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
     div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -454,9 +457,11 @@ pixel/row, halved, and tiled 2x2</strong> into B, and A/B swap: the
 picture feeds back on itself at half size, which produces the receding
 rings. DAC = <code>pal * fade[row] &gt;&gt; 8</code>.
 <em>Bit-exact</em>: 201 frames incl. DAC, <strong>given the original's
-time word per call</strong>; the player replays from the scene start
-with the oracle's mean call spacing (4682.3 units), so frame
-<em>times</em> are approximate.</p>
+time word per call</strong>; and 978 calls at the original's native 70
+Hz (<code>re/check70.mjs</code>), 0 different. The player makes one call
+per retrace; the feedback halves at every call, so the echoes last five
+times less long than in the first (14 calls/s) emulator run, while rings
+and flashes follow the time.</p>
 <h3 id="33-particle-cloud-orders-6-7-fx03js-cloudjs">3.3 Particle cloud
 (orders 6-7, <code>fx03.js</code>, <code>cloud.js</code>)</h3>
 <p>Up to 2048 points from a table of uniform coordinates
@@ -476,8 +481,9 @@ blur (decay <code>&gt;&gt; 2</code>) and swap. Output = buffer +
 <code>koodi.raw</code> as a <strong>dword add with carries</strong>
 (deliberate or tolerated, bytes cross-talk), with a palette driven by
 three sines (<code>(T[i] + 0x4400) * e &gt;&gt; 13</code>, clamped
-0x3f). <em>Bit-exact</em> 521 frames given (w, order, row); player:
-calls DT = 1793.2 units apart.</p>
+0x3f). <em>Bit-exact</em> 521 frames given (w, order, row); 1001 calls
+at the native 70 Hz (<code>re/check70.mjs</code>), 0 different; player:
+one call per retrace.</p>
 <h3 id="34-particle-ring-orders-8-9-fx04js">3.4 Particle ring (orders
 8-9, <code>fx04.js</code>)</h3>
 <p>Same cloud, but the points are first shifted by <code>w * 0x80</code>

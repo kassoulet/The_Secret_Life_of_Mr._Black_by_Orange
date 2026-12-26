@@ -3,6 +3,7 @@
 //   ctx = {fb: Uint8Array(128000) palette indices (first 320*ctx.h used; ctx.h = 200 unless the effect sets 400), pal: Uint8Array(768) RGB 8-bit (0..255; scale 6-bit VGA values *255/63 yourself),
 //          order, row (S3M position, from libopenmpt), t (music seconds, absolute)}. render fills ctx.fb and ctx.pal in place.
 import { FX, DUR, fxAt, fmt, displaySize } from './timetable.js';
+import { HZ, tick } from './fx/rate.js';
 const $ = id => document.getElementById(id);
 const cvs = $('c'), g = cvs.getContext('2d');
 let img = g.createImageData(320, 200), px = new Uint32Array(img.data.buffer);
@@ -20,7 +21,10 @@ function load(i) {
     catch (e) { mods[i] = null; }   // broken: nothing drawn
   })();
 }
+let shown = -1;   // number of the picture on the canvas (70.086 pictures/s, fx/rate.js)
 function draw(t) {
+  const n = tick(t); if (n === shown) return;
+  t = n / HZ;
   const i = fxAt(t), m = mods[i];
   if (m === undefined) load(i).then(() => { if (fxAt(cur()) === i) draw(cur()); }); // loads async, redrawn once loaded
   if (!m) return;   // module still loading (or failed: see console)
@@ -30,7 +34,7 @@ function draw(t) {
   if (cvs.height !== ctx.h) { cvs.height = ctx.h; img = g.createImageData(320, ctx.h); px = new Uint32Array(img.data.buffer); }
   const p = ctx.pal;
   for (let k = 0; k < 320 * ctx.h; k++) { const j = ctx.fb[k] * 3; px[k] = 0xff000000 | p[j + 2] << 16 | p[j + 1] << 8 | p[j]; }
-  g.putImageData(img, 0, 0);
+  g.putImageData(img, 0, 0); shown = n;
 }
 async function initAudio() {
   const { ChiptuneJsPlayer } = await import('./vendor/chiptune3.js');

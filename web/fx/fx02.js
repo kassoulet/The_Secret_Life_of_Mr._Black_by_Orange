@@ -3,6 +3,7 @@
 // DAC = pal*fade[row]>>8 -> screen = A/2 + kk table (saturating) -> A downscaled (every 2nd pixel/row, /2) and tiled 2x2 into B -> swap A/B.
 // State accumulates (feedback), so the player replays from the scene start. Tables come from the oracle's first call (tools/export_s04_10.py -> assets/s02.bin).
 import { V, params, blit, w32 } from './blob.js';
+import { replayer, put, word } from './rate.js';
 let D;
 export async function init() {
   const u = new Uint8Array(await (await fetch('assets/s02.bin')).arrayBuffer()), dv = new DataView(u.buffer, u.byteOffset);
@@ -13,8 +14,8 @@ export async function init() {
   reset();
 }
 const S = i => D.T[i], C = i => D.T[i + 0x401];
-let mem, A, B, st, nextCall, pal;   // mem = blob (0x2800) | A (0xfa00) | B (0xfa00) | slack; st = variables 0x211cf0 + 4*i
-export function reset() { mem = new Uint8Array(0x2800 + 2 * 0xfa00 + 0x2000); mem.set(D.spr); A = 0x2800; B = 0x2800 + 0xfa00; st = Int32Array.from(D.st); nextCall = 0; pal = new Uint8Array(768); }
+let mem, A, B, st, pal;   // mem = blob (0x2800) | A (0xfa00) | B (0xfa00) | slack; st = variables 0x211cf0 + 4*i
+export function reset() { mem = new Uint8Array(0x2800 + 2 * 0xfa00 + 0x2000); mem.set(D.spr); A = 0x2800; B = 0x2800 + 0xfa00; st = Int32Array.from(D.st); pal = new Uint8Array(768); }
 // one call with the time word w, row -> returns the 6-bit DAC; the frame is mem[A .. A+64000) before the downscale, kept in `scr`
 export const scr = new Uint8Array(64000);
 export function call(w, row) {
@@ -38,14 +39,7 @@ export function call(w, row) {
   [A, B] = [B, A];
   return pal;
 }
-// Player: the oracle's calls came every 4682.3 word units on average (14 fps, machine dependent, 3729..5624); word = 1 at clock T0; rows 9/s (fade index).
-export const T0 = 28.75844, DT = 4682.3;
-let last = null;
-export function render(t, ctx) {
-  const W = (t - T0) * 65536, k = W < 1 ? 0 : Math.floor((W - 1) / DT) + 1;
-  if (k < nextCall) { reset(); last = null; }
-  while (nextCall < k) { const w = 1 + Math.round(nextCall * DT); last = call(w, Math.floor(w * 9 / 65536) % 64); nextCall++; }
-  ctx.h = 200;
-  if (!last) { ctx.idx.fill(0, 0, 64000); return; }
-  ctx.idx.set(scr); for (let i = 0; i < 768; i++) ctx.pal[i] = Math.round(last[i] * 255 / 63);
-}
+// Player: one call per retrace (rate.js); word 0 at clock T0 (the 50 MIPS oracle's first call); rows 9/s (fade index, 64 per order).
+export const T0 = 28.75844;
+export const show = replayer({ T0, warm: 120, reset, skip: k => params(st, D.T, word(k)), call: k => call(word(k), Math.floor(word(k) * 9 / 65536) & 63) });
+export const render = (t, ctx) => put(ctx, scr, show(t));

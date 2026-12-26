@@ -2,7 +2,8 @@
 // by the time word, splatted into a feedback buffer, blurred with decay (0x100856 / 0x101053), shown as buffer + picture (dword add with carry between bytes) with a time-driven palette.
 // State accumulates (feedback buffer), so the player replays from the scene start. Tables come from the oracle's first call (tools/export_s03_04.py -> assets/s03.bin).
 import { PAD, SZ, project, blur } from './cloud.js';
-let T, pts, pic, zadd, A, B, last;
+import { replayer, put, word } from './rate.js';
+let T, pts, pic, zadd, A, B;
 export const scr = new Uint8Array(64000);
 export async function init() {
   const u = new Uint8Array(await (await fetch('assets/s03.bin')).arrayBuffer()), dv = new DataView(u.buffer, u.byteOffset);
@@ -10,7 +11,7 @@ export async function init() {
   T = i32(0, 5122); pts = i32(5122 * 4, 6144); pic = u.subarray(5122 * 4 + 6144 * 4, 5122 * 4 + 6144 * 4 + 64000); zadd = dv.getInt32(5122 * 4 + 6144 * 4 + 64000, true);
   reset();
 }
-export function reset() { A = new Uint8Array(SZ); B = new Uint8Array(SZ); last = null; }
+export function reset() { A = new Uint8Array(SZ); B = new Uint8Array(SZ); }
 // one call with the time word w -> 6-bit DAC (768); frame in `scr`
 export function call(w) {
   const sx = (k) => Math.imul(w, k) >> 10 & 0xfff, S = i => T[i], a = (w >>> 10) & 0xfff;
@@ -25,13 +26,7 @@ export function call(w) {
   }
   return pal;
 }
-// Player: the oracle's calls came every DT word units on average (machine dependent); word = 0 at clock T0 (the oracle's first call).
-export let T0 = 43.1199, DT = 1793.2, next = 0;
-export function render(t, ctx) {
-  const W = (t - T0) * 65536, k = W < 0 ? 0 : Math.floor(W / DT) + 1;
-  if (k < next) { reset(); next = 0; }
-  while (next < k) { last = call(Math.round(next * DT)); next++; }
-  ctx.h = 200;
-  if (!last) { ctx.idx.fill(0, 0, 64000); return; }
-  ctx.idx.set(scr); for (let i = 0; i < 768; i++) ctx.pal[i] = Math.round(last[i] * 255 / 63);
-}
+// Player: one call per retrace (rate.js); word 0 at clock T0 (the 50 MIPS oracle's first call).
+export const T0 = 43.1199;
+export const show = replayer({ T0, warm: Infinity, reset, save: () => ({ A: A.slice(), B: B.slice() }), load: c => { A = c.A.slice(); B = c.B.slice(); }, call: k => call(word(k)) });
+export const render = (t, ctx) => put(ctx, scr, show(t));

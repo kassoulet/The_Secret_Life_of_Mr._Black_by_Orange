@@ -43,11 +43,12 @@ export function project(b, T, pts, n, p) {
   }
 }
 // blur: dst[i] = ((a-1 + a+1 + a-320 + a+320 as dwords) >> 2 & 0x3f3f3f3f) minus its >>2 (& 0x1f1f1f1f), & 0x3f3f3f3f
-export function blur(s, d, sh = 2) {
-  for (let i = PAD; i < PAD + 64000; i += 4) {
-    const L = o => (s[o] | s[o + 1] << 8 | s[o + 2] << 16 | s[o + 3] << 24);
-    let a = (L(i - 1) + L(i + 1) + L(i - 320) + L(i + 320)) | 0;
-    a = (a >>> 2) & 0x3f3f3f3f; a = (a - (((a >>> sh) & 0x1f1f1f1f))) & 0x3f3f3f3f;
-    d[i] = a; d[i + 1] = a >> 8; d[i + 2] = a >> 16; d[i + 3] = a >> 24;
+// (dwords, little endian: the dword one byte to the left / right is put together from two neighbours)
+export function blur(src, dst, sh = 2) {
+  const s = new Int32Array(src.buffer), d = new Int32Array(dst.buffer), end = (PAD + 64000) >> 2;
+  for (let i = PAD >> 2; i < end; i++) {
+    const v = s[i];
+    let a = ((v << 8 | s[i - 1] >>> 24) + (v >>> 8 | s[i + 1] << 24) + s[i - 80] + s[i + 80]) | 0;
+    a = (a >>> 2) & 0x3f3f3f3f; d[i] = (a - ((a >>> sh) & 0x1f1f1f1f)) & 0x3f3f3f3f;
   }
 }

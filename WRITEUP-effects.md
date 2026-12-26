@@ -98,8 +98,9 @@ Per call: update 12 parameters from the *previous* call's time word (`0x10300a`)
 of 100x80 half-axes: the "rings"). The blob itself is generated at init (`0x102c16`): `63 - (min(x^2 + y^2, 127) >> 1)` for x, y in -16..15, a radial cone.
 The shown frame is `A/2 + tahta.raw` (saturating), then A is **downscaled by taking every second pixel/row, halved, and tiled 2x2** into B, and A/B swap: the picture
 feeds back on itself at half size, which produces the receding rings. DAC = `pal * fade[row] >> 8`.
-*Bit-exact*: 201 frames incl. DAC, **given the original's time word per call**; the player replays from the scene start with the oracle's mean call spacing (4682.3 units), so
-frame *times* are approximate.
+*Bit-exact*: 201 frames incl. DAC, **given the original's time word per call**; and 978 calls at the
+original's native 70 Hz (`re/check70.mjs`), 0 different. The player makes one call per retrace; the feedback halves at every call, so the echoes last five times less long than in the first
+(14 calls/s) emulator run, while rings and flashes follow the time.
 
 ### 3.3 Particle cloud (orders 6-7, `fx03.js`, `cloud.js`)
 Up to 2048 points from a table of uniform coordinates (-0x7fff..0x8000, filled at init `0x100ab2` by the same add/rol/xor LFSR with rol 10) are rotated by **six chained
@@ -107,7 +108,7 @@ rotations**: three whose angle depends on the distance to the rotation axis (a t
 `e * sine >> 15`), then three global ones from `w`. Perspective with `cdq; shl eax,15; idiv ecx` (the shift drops the high bits for |v| >= 65536; the port emulates this),
 x scaled by 5/4, splat at `(+0x9f80 >> 8, +0x6380 >> 8)`, number of points `min(0x800, w*32 >> 10 + 1)` (the cloud grows). Then blur (decay `>> 2`) and swap. Output =
 buffer + `koodi.raw` as a **dword add with carries** (deliberate or tolerated, bytes cross-talk), with a palette driven by three sines (`(T[i] + 0x4400) * e >> 13`, clamped 0x3f).
-*Bit-exact* 521 frames given (w, order, row); player: calls DT = 1793.2 units apart.
+*Bit-exact* 521 frames given (w, order, row); 1001 calls at the native 70 Hz (`re/check70.mjs`), 0 different; player: one call per retrace.
 
 ### 3.4 Particle ring (orders 8-9, `fx04.js`)
 Same cloud, but the points are first shifted by `w * 0x80` (with 16-bit wrap), the depth gets `+ (x^2 + y^2) >> 14` plus an offset that drifts in order 9 from row 0x30, giving the

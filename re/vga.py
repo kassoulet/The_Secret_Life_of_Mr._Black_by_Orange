@@ -8,6 +8,8 @@ seq=[0]*8; gc=[0]*16; crtc=[0]*32; atc=[0]*32
 st=dict(seqi=0,gci=0,crtci=0,atci=0,atcff=0,dacw=0,dacr=0,dacc=0,mode13=True,pitlo=None,pitrl=0x10000,latch=[0]*4,pitlatch=None,pitrd=0)
 dac=bytearray(768)
 log=[]
+POLL=[1]   # port accesses charged per 0x3da read (a fast-CPU run can charge more to skip through the retrace waits: oracle70.py)
+ON_POLL=[None]   # called after each 0x3da read
 io=[0]   # in/out count: the harness charges IO_US of virtual time per port access (ISA bus ~1us)
 def logw(*a):
     if len(log)<400: log.append(a)
@@ -37,6 +39,8 @@ def _wr(off,val):
             planes[p][off]=v&0xff
 def mmio_w(uc,off,size,val,_):
     if seq[4]&8:    # chain-4 fast path (mode 13h): cpu byte a -> plane a&3, offset a>>2
+        if size==4 and off&3==0:
+            a=off>>2; planes[0][a]=val&0xff; planes[1][a]=val>>8&0xff; planes[2][a]=val>>16&0xff; planes[3][a]=val>>24&0xff; return
         for i in range(size):
             a=(off+i)&0xffff; planes[a&3][a>>2]=(val>>(8*i))&0xff
         return
@@ -65,6 +69,8 @@ def install(mu,clock):
     def _in(uc,port,size,_):
         io[0]+=1
         if port==0x3da:
+            io[0]+=POLL[0]-1
+            if ON_POLL[0]: ON_POLL[0](uc)
             t=clock(); ph=(t*70.0)%1.0     # 70 Hz; vertical retrace = last 8 % of the frame; display enable inverted outside
             r=0
             if ph>0.92: r|=8
