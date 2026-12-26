@@ -27,12 +27,12 @@ JavaScript port in `web/fx/`; "bit-exact" always means "0 differing pixels / DAC
 | fx03 particle cloud | 6-7 | 43.12 | 0x100b9c | white particle cloud + barcode strip | replay |
 | fx04 particle ring | 8-9 | 57.38 | 0x1010e8 | red/orange ring around a dark hole | replay |
 | fx05 spiral + pi | 10-11 | 71.71 | 0x10314d | blob spiral, scrolling digits of pi | replay |
-| fx06 light trails | 12-14 | 86.05 | 0x101834 | swirling trail "flowers" | checkpoints every 25 calls |
+| fx06 light trails | 12-14 | 86.05 | 0x101834 | swirling trail "flowers" | last 700 calls |
 | fx07 picture | 15 | 107.48 | none | still picture `cncd.scx` | static |
 | fx08 photo + ghost | 16-17 | 114.61 | 0x103807 | panned photo, ghost silhouette fading in | pure f(t) |
 | fx09 wire-frame room | 18-19 | 128.97 | 0x1054bf | rotating wire-frame room over a picture | pure f(t) |
 | fx10 eye zoom | 20-21 | 143.29 | 0x105960 | zoomed/warped eye, fade | pure f(t) |
-| fx11 starburst | 22-23 | 157.60 | 0x101d10 | white starburst with colour trails | checkpoints |
+| fx11 starburst | 22-23 | 157.60 | 0x101d10 | white starburst with colour trails | last 400 calls |
 | fx12 blur dots | 24-25 | 171.92 | 0x106263 | 645 dots blur-fading, final fade | replay |
 
 (Start times are the order-change clocks of the Unicorn run, `web/timetable.js`; the original ends with `int 21h/4Ch` at 183.3 s.)
@@ -128,7 +128,7 @@ every call uses raw unmasked table indices that can point below the sine table, 
 ### 3.6 Light-trail flowers (orders 12-14, `fx06.js` + `trail.js`)
 64 passes x 64 points per frame, each point's three angles from an LCG restarted at `0x5c23` every pass (so every pass draws the *same* shape, rotated differently), three rotations
 by those angles then three by pass angles built from the previous frame's state (sines of `w*{1,-3,2} >> 10` and accumulators of `w - previous w`), perspective with `shl 16`, splat
-`0x1015de` (limit 0x3b), blur with decay `>> 3`, output through `kuva2.shd`/`kuva2.scx`. Because the state accumulates, the port keeps checkpoints every 25 calls.
+`0x1015de` (limit 0x3b), blur with decay `>> 3`, output through `kuva2.shd`/`kuva2.scx`. The angle sums are cheap to replay, the picture is not: a jump runs the last 700 calls from an empty buffer (and keeps states every 64 calls).
 *Bit-exact* 750 frames.
 
 ### 3.7 Picture (order 15, `fx07.js`)
@@ -155,7 +155,7 @@ Same engine as 3.6 with 64 passes x 128 points, LCG seed 1, radius `(0x1000 + su
 becomes `pal * f >> 8` with `f = table[row] + ((sine[(w>>7) & 0xfff] - 0x400) >> 5)`, clamped at 0. *Bit-exact* 334 frames incl. that fade (verified with a second oracle run to 172 s).
 
 ### 3.12 Blur dots (orders 24-25, `fx12.js`)
-Each call blurs buffer A into B with raw **unaligned dword adds that carry across bytes** (`[-4] + [+4] + [-0x500] + [+0x500]`, i.e. neighbours at +-1 pixel and +-4 rows), `>> 2`, minus a shifted
+Each call blurs buffer A into B with raw **dword adds that carry across bytes** (`[-4] + [+4] + [-0x500] + [+0x500]`, i.e. neighbours at +-4 pixels and +-4 rows), `>> 2`, minus a shifted
 copy; then 645 dots `(x, -y) * (0x2000 - min(0x2000, w >> 7)) >> 12 + (160, 100)` each add one of 16 cycling 16x16 sprites (dword adds, with carry); the dots converge to the centre as `w`
 grows. In order 25 the palette follows `fade[row]`. *Bit-exact* 795 frames incl. DAC given (w, row, order); the fade row in order 25 is derived from time in the player (+-1 call).
 
@@ -205,6 +205,7 @@ data object, exported to `web/assets/s18.bin`), the **8x8-pixel cells of grids**
 
 * **Pixels of a frame: exact** for all 13 scenes, *given the original's own inputs for that frame* (time word, row, order; oracle = the original code under Unicorn).
 * **Timing is not**: the original's frame times depend on the machine; the oracle's clock is a model (20 ns/instruction + 1 us/port access). The player derives the time word from the
-  music clock with the oracle's *mean* call spacing, so *when* a feedback frame appears is approximate; scenes 2-6, 11, 12 are replayed from the scene start.
+  music clock and makes one call per retrace of a 70.086 Hz screen, as the original does on a CPU that finishes a frame inside one retrace period; *when* a scene starts is approximate.
+  Checked at that rate too (`re/oracle70.py`, `re/check70.mjs`).
 * The intro's scroll branch is ported but never fires in the oracle (untested). Scene 5's first blob reads live memory. The sync of libopenmpt to IMS is approximate.
 * Scenes 6 and 11 count `w` downwards in the original; the port reproduces that.
