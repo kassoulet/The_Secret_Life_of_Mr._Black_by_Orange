@@ -16,9 +16,9 @@ export function replayer({ T0, warm, reset, call, skip, save, load }) {
   const show = t => {
     const k = tick(t) - n0 + 1;                                  // calls made so far at time t
     if (k < next || k > next + warm) {
-      const c = k > 0 ? Math.floor((k - 1) / EVERY) * EVERY : 0; // (at least one call has to follow: the DAC is not kept)
+      let c = -1; for (const j of kept.keys()) if (j < k && j > c && j >= k - warm) c = j;   // nearest kept state (at least one call has to follow: the DAC is not kept)
       dac = null;
-      if (kept.has(c)) { load(kept.get(c)); next = exact = c; }
+      if (c >= 0) { load(kept.get(c)); next = exact = c; }
       else { reset(); for (next = 0; next < k - warm; next++) skip?.(next); exact = next && next + warm; }
     }
     for (; next < k; next++) {

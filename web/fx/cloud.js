@@ -26,8 +26,10 @@ export function project(b, T, pts, n, p) {
     e = (im(e, e) >>> 11); e = (im(e, e) >>> 11);
     return im(e, m) >> 15 & 0xfff;
   };
+  let px = 0, py = 0;   // last screen position
   for (let k = 0; k < n; k++) {
     let x = pts[k * 3], y = pts[k * 3 + 1], z = pts[k * 3 + 2];
+    if (k === 0x800) { x = px; y = 0; z = py; }   // for a moment the original counts 2049 points and reads the dwords after its table: the last screen position (0x206b38, 0, 0x206b40)
     if (p.pre !== undefined) { z = ((((z << 10) + p.pre) >> 10) & 0xffff) - 0x7fff; y = ((((y << 10) + p.pre) >> 10) & 0xffff) - 0x7fff; }
     let i, s, c, t;
     i = ang(x, y, o10); s = S(i); c = C(i); t = x + o10; x = ((im(t, c) - im(y, s)) >> 10) - o10; y = (im(y, c) + im(t, s)) >> 10;   // sar of (a-b): wraps like the CPU
@@ -39,7 +41,7 @@ export function project(b, T, pts, n, p) {
     z = p.z(x, y, z);
     if (z <= 0x16) continue;
     const qy = divs(y, z, 15), qx = divs((im(x, 5) >> 2), z, 15);
-    splat(b, (qx + 0x9f80) >> 8, (qy + 0x6380) >> 8);
+    px = (qx + 0x9f80) >> 8; py = (qy + 0x6380) >> 8; splat(b, px, py);
   }
 }
 // blur: dst[i] = ((a-1 + a+1 + a-320 + a+320 as dwords) >> 2 & 0x3f3f3f3f) minus its >>2 (& 0x1f1f1f1f), & 0x3f3f3f3f

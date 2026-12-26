@@ -481,7 +481,7 @@ blur (decay <code>&gt;&gt; 2</code>) and swap. Output = buffer +
 <code>koodi.raw</code> as a <strong>dword add with carries</strong>
 (deliberate or tolerated, bytes cross-talk), with a palette driven by
 three sines (<code>(T[i] + 0x4400) * e &gt;&gt; 13</code>, clamped
-0x3f). <em>Bit-exact</em> 521 frames given (w, order, row); 1001 calls
+0x3f). <em>Bit-exact</em> 521 frames given (w, order, row); 1002 calls
 at the native 70 Hz (<code>re/check70.mjs</code>), 0 different; player:
 one call per retrace.</p>
 <h3 id="34-particle-ring-orders-8-9-fx04js">3.4 Particle ring (orders
@@ -494,7 +494,13 @@ order 9 from row 0x30, giving the ring and the dark hole. Output
 <code>kuva.shd</code> / <code>kuva.scx</code> (red/orange palette from
 the picture). <em>Bit-exact</em>, 502 frames (a first attempt differed
 on 105 pixels because the 16-bit wrap was skipped when
-<code>w*0x80</code> was exactly 0; fixed).</p>
+<code>w*0x80</code> was exactly 0; fixed), and 1003 calls at the native
+70 Hz, 0 different (<code>re/check70.mjs</code>). The point count is
+<code>w*4 &gt;&gt; 10</code> plus one, capped at 0x800 only when it is
+<em>above</em> 0x800: for 256 time units (4 ms) the loop runs over 2049
+points, and the last "point" is the memory after the table, which holds
+the screen position of the point before it. The 70 Hz run hit that
+moment; the port reproduces it (<code>cloud.js</code>).</p>
 <h3 id="35-blob-spiral--pi-scroller-orders-10-11-fx05js">3.5 Blob spiral
 + pi scroller (orders 10-11, <code>fx05.js</code>)</h3>
 <p>Same blob blitter as 3.2, but the radius shrinks by 4 per blob

@@ -108,12 +108,14 @@ rotations**: three whose angle depends on the distance to the rotation axis (a t
 `e * sine >> 15`), then three global ones from `w`. Perspective with `cdq; shl eax,15; idiv ecx` (the shift drops the high bits for |v| >= 65536; the port emulates this),
 x scaled by 5/4, splat at `(+0x9f80 >> 8, +0x6380 >> 8)`, number of points `min(0x800, w*32 >> 10 + 1)` (the cloud grows). Then blur (decay `>> 2`) and swap. Output =
 buffer + `koodi.raw` as a **dword add with carries** (deliberate or tolerated, bytes cross-talk), with a palette driven by three sines (`(T[i] + 0x4400) * e >> 13`, clamped 0x3f).
-*Bit-exact* 521 frames given (w, order, row); 1001 calls at the native 70 Hz (`re/check70.mjs`), 0 different; player: one call per retrace.
+*Bit-exact* 521 frames given (w, order, row); 1002 calls at the native 70 Hz (`re/check70.mjs`), 0 different; player: one call per retrace.
 
 ### 3.4 Particle ring (orders 8-9, `fx04.js`)
 Same cloud, but the points are first shifted by `w * 0x80` (with 16-bit wrap), the depth gets `+ (x^2 + y^2) >> 14` plus an offset that drifts in order 9 from row 0x30, giving the
 ring and the dark hole. Output `tab[(buffer << 8) | picture]` with `kuva.shd` / `kuva.scx` (red/orange palette from the picture). *Bit-exact*, 502 frames (a first attempt differed on
-105 pixels because the 16-bit wrap was skipped when `w*0x80` was exactly 0; fixed).
+105 pixels because the 16-bit wrap was skipped when `w*0x80` was exactly 0; fixed), and 1003 calls at the native 70 Hz, 0 different (`re/check70.mjs`).
+The point count is `w*4 >> 10` plus one, capped at 0x800 only when it is *above* 0x800: for 256 time units (4 ms) the loop runs over 2049 points, and the last "point" is the memory after the table,
+which holds the screen position of the point before it. The 70 Hz run hit that moment; the port reproduces it (`cloud.js`).
 
 ### 3.5 Blob spiral + pi scroller (orders 10-11, `fx05.js`)
 Same blob blitter as 3.2, but the radius shrinks by 4 per blob (spiral), the shown frame is A/2 and, for rows 90..159, a **scroller** is added. The scroller (`0x103542`)

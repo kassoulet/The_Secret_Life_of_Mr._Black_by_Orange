@@ -133,3 +133,5 @@
 - `re/check70.mjs OUT` replays those calls; `re/seekcheck.mjs` checks the player's path (cold jumps, jumps with kept states, against uninterrupted playing).
 - Replaying from the scene start is 700-1500 calls at 70/s, so jumps start from an empty buffer `warm` calls earlier where that was found to give the same picture. The blurs with rounding converge slowly
   (measured: 40 calls leave thousands of differing pixels in scenes 3, 4, 6, 11), hence the long warm-ups, or a full replay in scenes 3, 4 and 12.
+- Found by the 70 Hz run: scenes 3 and 4 count 2049 points while `w*k >> 10` is exactly 0x800 (`cmp eax,0x800; jg` after which `inc eax`, 0x101213). The 2049th point is read from 0x206b38/3c/40 = the splat's x, 0, y of
+  the point before. Without it 23 pictures of scene 4 differed (from call 560 on, w = 0x80000); the 50 MIPS run had stepped over that moment.
