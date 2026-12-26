@@ -135,3 +135,4 @@
   (measured: 40 calls leave thousands of differing pixels in scenes 3, 4, 6, 11), hence the long warm-ups, or a full replay in scenes 3, 4 and 12.
 - Found by the 70 Hz run: scenes 3 and 4 count 2049 points while `w*k >> 10` is exactly 0x800 (`cmp eax,0x800; jg` after which `inc eax`, 0x101213). The 2049th point is read from 0x206b38/3c/40 = the splat's x, 0, y of
   the point before. Without it 23 pictures of scene 4 differed (from call 560 on, w = 0x80000); the 50 MIPS run had stepped over that moment.
+- Scene 5 at 70/s: 1001/1001 with the parameter block 0x211cf0 as scene 2 left it in that run; with the block of the 50 MIPS run (in `s05.bin`, used by the player) pictures 0-13 differ, then the feedback has forgotten it.

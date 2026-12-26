@@ -120,8 +120,10 @@ which holds the screen position of the point before it. The 70 Hz run hit that m
 ### 3.5 Blob spiral + pi scroller (orders 10-11, `fx05.js`)
 Same blob blitter as 3.2, but the radius shrinks by 4 per blob (spiral), the shown frame is A/2 and, for rows 90..159, a **scroller** is added. The scroller (`0x103542`)
 copies glyph columns from the font strip `f1.raw` (800 bytes per row, 64 rows used) into a 384x64 strip buffer; glyph widths and the text (digits of pi) are tables in the data object;
-the position accumulates `w >> 14` per call. The feedback is downscaled bottom-up with `/2 - /2/32` (slight decay). *Bit-exact* 201 frames given (w, row); the first blob of
-every call uses raw unmasked table indices that can point below the sine table, so the data object dumped at the first call is used: verified only over this run.
+the position accumulates `w >> 14` **per call**, the only motion in the demo that depends on the picture rate: 28139 pixels over the scene at the native 70 calls/s, 5634 at the 14 calls/s of the first
+emulator run. The player keeps the slow speed (our choice) while the spiral runs at 70. The feedback is downscaled bottom-up with `/2 - /2/32` (slight decay). *Bit-exact* 201 frames given (w, row), and 1001 calls at the
+native rate with the original's scroller; the first blob of
+every call uses raw unmasked table indices that can point below the sine table, so the data object dumped at the first call is used: verified only over these two runs.
 
 ### 3.6 Light-trail flowers (orders 12-14, `fx06.js` + `trail.js`)
 64 passes x 64 points per frame, each point's three angles from an LCG restarted at `0x5c23` every pass (so every pass draws the *same* shape, rotated differently), three rotations

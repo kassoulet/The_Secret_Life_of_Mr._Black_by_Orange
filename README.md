@@ -14,9 +14,10 @@ Bit-exact vs approximated: the intro effect (`web/fx/intro.js`) is bit-exact (50
 ## Picture rate
 
 Every frame function of the original has one wait for the vertical retrace (port 0x3da), so on a CPU that finishes a frame inside one retrace period it draws at the refresh rate of VGA mode 13h, **70.086 pictures/s**. The player draws on that grid (`web/fx/rate.js`): picture n shows music time n / 70.086. There is no other rate and no option; a 60 Hz screen shows 60 of the 70.
-- Drawn at 70: scenes 1, 8, 9, 10 (pure functions of time) and the feedback scenes 2, 3 and 4. Scenes 5, 6, 11, 12 still use the call spacing of the first (50 MIPS) emulator run.
+- Drawn at 70: scenes 1, 8, 9, 10 (pure functions of time) and the feedback scenes 2, 3, 4 and 5. Scenes 6, 11, 12 still use the call spacing of the first (50 MIPS) emulator run.
 - The intro waits for two retraces per picture (0x1028f8, 0x10291b), so 35 pictures/s is the original's own rate; it keeps its recorded frame times.
-- Checked against the original at its native rate: `re/oracle70.py` runs the original under Unicorn with a 500 MIPS clock model (one call per retrace, no retrace missed), `node re/check70.mjs DIR` replays its calls through the port and compares hashes of picture and DAC: scene 2 978/978, scene 3 1002/1002, scene 4 1003/1003 identical. The older references (`re/check_*.mjs`) still pass.
+- **Our choice, scene 5's pi scroller**: the original moves it by `w >> 14` pixels at every call, so its speed depends on the CPU: 5634 pixels over the scene in the 50 MIPS run this port was made from (14 calls/s), 28139 at 70 calls/s. The player keeps the slow speed (5628 pixels, at most 16 pixels away from that run at its 201 calls) and moves in small steps in between; everything else in the scene runs at 70.
+- Checked against the original at its native rate: `re/oracle70.py` runs the original under Unicorn with a 500 MIPS clock model (one call per retrace, no retrace missed), `node re/check70.mjs DIR` replays its calls through the port and compares hashes of picture and DAC: scene 2 978/978, scene 3 1002/1002, scene 4 1003/1003, scene 5 1001/1001 identical (scene 5 given the variables scene 2 left in memory in that run; the player starts from those of the 50 MIPS run, which changes the first 14 pictures). The older references (`re/check_*.mjs`) still pass.
 
 ## Write-ups on the site
 

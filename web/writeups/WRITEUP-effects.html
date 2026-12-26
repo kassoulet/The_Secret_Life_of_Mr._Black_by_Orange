@@ -509,12 +509,16 @@ moment; the port reproduces it (<code>cloud.js</code>).</p>
 copies glyph columns from the font strip <code>f1.raw</code> (800 bytes
 per row, 64 rows used) into a 384x64 strip buffer; glyph widths and the
 text (digits of pi) are tables in the data object; the position
-accumulates <code>w &gt;&gt; 14</code> per call. The feedback is
-downscaled bottom-up with <code>/2 - /2/32</code> (slight decay).
-<em>Bit-exact</em> 201 frames given (w, row); the first blob of every
-call uses raw unmasked table indices that can point below the sine
-table, so the data object dumped at the first call is used: verified
-only over this run.</p>
+accumulates <code>w &gt;&gt; 14</code> <strong>per call</strong>, the
+only motion in the demo that depends on the picture rate: 28139 pixels
+over the scene at the native 70 calls/s, 5634 at the 14 calls/s of the
+first emulator run. The player keeps the slow speed (our choice) while
+the spiral runs at 70. The feedback is downscaled bottom-up with
+<code>/2 - /2/32</code> (slight decay). <em>Bit-exact</em> 201 frames
+given (w, row), and 1001 calls at the native rate with the original's
+scroller; the first blob of every call uses raw unmasked table indices
+that can point below the sine table, so the data object dumped at the
+first call is used: verified only over these two runs.</p>
 <h3 id="36-light-trail-flowers-orders-12-14-fx06js--trailjs">3.6
 Light-trail flowers (orders 12-14, <code>fx06.js</code> +
 <code>trail.js</code>)</h3>
