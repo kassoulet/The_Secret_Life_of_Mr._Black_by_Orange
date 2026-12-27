@@ -143,3 +143,5 @@
 ## Music where the picture is (2026-12-27)
 - Before: module sent with set_position_seconds (lands on the next row), the player only corrected more than 250 ms. Old/new, music minus picture in ms: start -189.3 / +1.0, 9 jumps +16.9 to +212.7 / +0.3 to +3.7, after a pause +209.5 / +0.3, after 20 s +31.0 / +2.5 (`node tools/musictest.mjs`).
 - Now `web/playclock.js`: the audio clock smoothed (Firefox moves it in 10.7/21.3 ms steps; the first readings are averaged, a new context's clock is waited for), module placed by `setPosAt {pos, at}`, placed again if it is ever more than 30 ms off.
+
+x87 control word (audit of 2026-12-27): no effect on the pictures. In a run of 0-60 s the only x87 instructions are the 12 of the start-up's FPU detection; the drawing is integer.
