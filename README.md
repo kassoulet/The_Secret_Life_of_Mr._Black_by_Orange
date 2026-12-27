@@ -32,6 +32,21 @@ Every frame function of the original has one wait for the vertical retrace (port
 - Cost in headless Firefox (load average 13): 1.1 to 3.6 ms per picture on average by scene, 99 % within 11 ms (14.3 ms available); the slowest cold jump to a scene's end took 1.4 s (scene 6).
 - Not checked: real hardware, Chrome, a 70 Hz or faster screen, the sound (never listened to).
 
+## Music and picture
+
+libopenmpt goes to the next row when it is sent to a time, so after a jump the music was ahead of the picture by up to a row, and the player only corrected more than 250 ms. Now the picture's time comes from the audio clock without its steps (`web/playclock.js`), and the module starts at the picture's time to the sample (`setPosAt`, added to `web/vendor/chiptune3.worklet.js`).
+
+| music minus picture, ms (Firefox, 48 kHz, 2026-12-27) | before | now |
+|---|---|---|
+| played from the start | -189.3 | +1.0 |
+| after 9 jumps | +16.9 to +212.7 | +0.3 to +3.7 |
+| after a pause | +209.5 | +0.3 |
+| after 20 s of playing | +31.0 | +2.5 |
+
+Measured with `node tools/musictest.mjs` (headless, muted): the samples the player really puts out are recorded in the page, found again in an uninterrupted rendering of the module, and compared with the picture's time at every refresh; one run each. It fails on the old player (`WEB=DIR` serves another copy). The pictures at the 9 jump times are the same as before (`--pictures`). Not checked: the delay of the sound card and the screen, 44.1 kHz, Chrome, the sound by ear.
+
+New pictures per second in Firefox at 60 refreshes per second: 31.4 (scene 8, from 118 s) before, 32.5 now.
+
 ## Write-ups on the site
 
 The write-ups are published as HTML next to the player (`web/writeups/`, generated from `WRITEUP-*.md` and the referenced `figures/`; needs pandoc). After editing a write-up, regenerate with:

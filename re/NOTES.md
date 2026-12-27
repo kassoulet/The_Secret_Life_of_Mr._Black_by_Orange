@@ -139,3 +139,7 @@
 - Result of the whole run (183.30 s, then DOS exit; 31 min of host time beside other jobs): 7273 calls, 0 pictures and 0 palettes differ (2 978, 3 1002, 4 1003, 5 1002, 6 1503, 11 986, 12 799). With the variables stored in
   `s11.bin` (left by scene 6 in the 50 MIPS run) the first 40 pictures of scene 11 differ, scene 6 is the same either way. Order 25 starts at word 600129 there, 598168 in the 50 MIPS run; the player keeps 597700.
 - Tried without gain: tabulating the point angles in `trail.js` (within the noise of the timings), so left as it was.
+
+## Music where the picture is (2026-12-27)
+- Before: module sent with set_position_seconds (lands on the next row), the player only corrected more than 250 ms. Old/new, music minus picture in ms: start -189.3 / +1.0, 9 jumps +16.9 to +212.7 / +0.3 to +3.7, after a pause +209.5 / +0.3, after 20 s +31.0 / +2.5 (`node tools/musictest.mjs`).
+- Now `web/playclock.js`: the audio clock smoothed (Firefox moves it in 10.7/21.3 ms steps; the first readings are averaged, a new context's clock is waited for), module placed by `setPosAt {pos, at}`, placed again if it is ever more than 30 ms off.
