@@ -2,6 +2,7 @@
 // A pure function of (time word w, order, row): angles from w -> three rotated corners of a plane -> 26x41 grid of (u, v, shade) records (wave-displaced depth, perspective 0x800000/z)
 // -> 40x25 cells of 8x8 pixels (second-order interpolated u,v, linear shade, texture + shade table lookups) -> DAC scaled by the fade -> screen = shadeTable[(overlay >> 2) << 8 | pixel].
 // Tables come from the oracle's first call (tools/export_cloud.py -> assets/s01.bin).
+import { orderStart, rowsIn } from './rate.js';
 import { divs } from './cloud.js';
 let T, shade, tex, pal0, map, ov;
 const im = Math.imul, rec = new Int32Array(26 * 41 * 3);   // u, v, shade per grid point
@@ -68,9 +69,9 @@ export function call(w, order, row) {
   for (let i = 0; i < 64000; i++) scr[i] = shade[(O[i] >> 2) << 8 | scr[i]];
   return pal;
 }
-export let T0 = 14.4490, next = 0;
+export let T0 = orderStart(2), next = 0;
 export function render(t, ctx) {
-  const w = Math.max(0, Math.round((t - T0) * 65536)), r = Math.floor(w * 9 / 65536);
+  const w = Math.max(0, Math.round((t - T0) * 65536)), r = rowsIn(w);
   const pal = call(w, 2 + (r >> 6), r & 63);
   ctx.h = 200; ctx.idx.set(scr); for (let i = 0; i < 768; i++) ctx.pal[i] = Math.round(pal[i] * 255 / 63);
 }

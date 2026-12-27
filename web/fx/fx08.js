@@ -3,6 +3,7 @@
 //  photo (640x400 RIX, palette in the DAC) is copied 320x200 from offset x + 640 y with x = ((S[a9c]+S[aa4]+S[aa8]+S[aac])>>2 + 0x400)*0xab>>11, y = (((S[aac]+S[ab0]+S[ab4]+S[ab8])>>2 + 0x400)*0x91>>11) + 0x32
 //  (a9c = -6t>>10, aa0 = 5t>>10, aa4 = -7t>>10, aa8 = 8t>>10, aac = -9t>>10, ab0 = -6t>>10, ab4 = 4t>>10, ab8 = 5t>>10, all &0xfff; S = 4096-entry sine, cos(i) = S[1025+i]);
 //  the ghost rectangle (x0,y0,x1,y1 of the ghost picture) is drawn at x0, y0 + 10 + (cos(t>>8 & 0xfff) >> 4), clipped to 320x200, pixel = T2[T1[(32-m)*256+bg]*256 + T1[m*256+g]] (m = 5-bit mask).
+import { orderStart } from './rate.js';
 let D;
 export async function init() { D = new Uint8Array(await (await fetch('assets/s16.bin')).arrayBuffer()); const dv = new DataView(D.buffer);
   D.photo = D.subarray(0, 256000); D.ghost = D.subarray(256000, 337920); D.mask = D.subarray(337920, 419840); D.t1 = D.subarray(419840, 436224); D.t2 = D.subarray(436224, 501760);
@@ -28,5 +29,5 @@ export function frame(t, out) {   // t: signed 32-bit time word; out: Uint8Array
   }
 }
 // time word of a music time (s): W0 at the first frame, 65536/s. UNRESOLVED/machine dependent: W0 (IMS timer start), the frame times (vsync phase of the harness clock).
-export const W0 = { w: 0, t: 114.61 };   // the oracle's first frame (order 16 starts at clock 114.61 s) has word t = 1
+export const W0 = { w: 0, t: orderStart(16) };   // the oracle's first frame has word t = 1
 export function render(t, ctx) { ctx.h = 200; frame((W0.w + Math.round((t - W0.t) * 65536)) | 0, ctx.idx); for (let i = 0; i < 768; i++) ctx.pal[i] = Math.round(D.pal[i] * 255 / 63); }

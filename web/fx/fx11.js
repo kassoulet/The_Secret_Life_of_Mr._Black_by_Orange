@@ -2,7 +2,7 @@
 // Tables and the initial variables come from the oracle's first call (tools/export_s06_11.py -> assets/s11.bin).
 import { PAD, SZ, frame, blur } from './trail.js';
 const im = Math.imul;
-import { replayer, put, word } from './rate.js';
+import { replayer, put, word, orderStart, rowsIn } from './rate.js';
 let fadeT, T, st0, tab, pic, pal0, A, B, st;
 export const scr = new Uint8Array(64000);
 export async function init() {
@@ -27,9 +27,9 @@ export function call(w, order = 22, row = 0) {
   let f = fadeT[row] + ((T[(w >> 7) & 0xfff] - 0x400) >> 5); if (f < 0) f = 0;
   return pal0.map(v => im(v, f) >> 8 & 255);
 }
-// Player: one call per retrace (rate.js); the time word runs backwards here: 0 at clock T0 (the 50 MIPS oracle's first call), then -65536/s.
-export const T0 = 157.6028;
-const at = k => { const r = Math.floor(word(k) * 9 / 65536); return [-word(k), 22 + (r >> 6), r & 63]; };
+// Player: one call per retrace (rate.js); the time word runs backwards here: 0 at clock T0 (order 22), then -65536/s.
+export const T0 = orderStart(22);
+const at = k => { const r = rowsIn(word(k)); return [-word(k), 22 + (r >> 6), r & 63]; };
 export const skip = k => turn(-word(k));
 export const show = replayer({ T0, warm: 400, reset, save: () => ({ A: A.slice(), B: B.slice(), st: { ...st } }), load: c => { A = c.A.slice(); B = c.B.slice(); st = { ...c.st }; }, skip, call: k => call(...at(k)) });
 export const render = (t, ctx) => put(ctx, scr, show(t));

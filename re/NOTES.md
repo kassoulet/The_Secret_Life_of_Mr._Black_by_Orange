@@ -145,3 +145,11 @@
 - Now `web/playclock.js`: the audio clock smoothed (Firefox moves it in 10.7/21.3 ms steps; the first readings are averaged, a new context's clock is waited for), module placed by `setPosAt {pos, at}`, placed again if it is ever more than 30 ms off.
 
 x87 control word (audit of 2026-12-27): no effect on the pictures. In a run of 0-60 s the only x87 instructions are the 12 of the start-up's FPU detection; the drawing is integer.
+
+## Scene starts from the music, not from the emulator's clock (2026-12-27)
+- Old starts minus libopenmpt's order starts (rendered, 48 kHz), ms: orders 2 +129, 4 +118, 6 +160, 8 +98, 10 +115, 12 +135, 15 +80, 16 +50, 18 +90, 20 +86, 22 +83, 24 +83. The player fed these clock times to the module as music times.
+- Two causes: the harness clock is 0.08 s ahead of the music's first row (intro_frames.json: rows seen 82 to 116 ms after libopenmpt's, one call = 28.6 ms), and the 50 MIPS model needs time for each scene's init. In the 70 Hz run (`oracle70.py`) the rows are seen 65-92 ms
+  after libopenmpt's in scene 2, 23-52 ms in scene 11: IMS's timer is 0.03 % faster than libopenmpt's 895 samples per tick at 48 kHz. That drift is not followed: scenes go by the row.
+- Rows inside a scene: 9/s was a rounded figure; 6 * 895 / 48000 = 0.111875 s per row. With 9/s row 127 of a scene came 0.1 s early.
+- fx10's fade starts one picture before row 32 of order 21 (word 703857 - 935 instead of 701391), order 25 in fx12 at word 601183 instead of 597700. `re/check_fx08/09/10/12` and `check70` still 0 differing; `STEP=40 seekcheck.mjs` 0 differ; `musictest.mjs` 0.0 to 3.0 ms.
+- KUSI.IT names pattern 29 in its last order, the file has 0 to 28: libopenmpt ends the song there.

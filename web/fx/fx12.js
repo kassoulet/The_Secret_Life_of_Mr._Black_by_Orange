@@ -2,7 +2,7 @@
 // Per call: (1) blur A -> B: per 8 bytes, raw unaligned dword adds with carry across bytes of the 4 neighbours (+-4 bytes... +-0x500 = 4 rows), >>2 & 0x3f3f3f3f, minus (v>>3-ish); swap A/B;
 //  (2) DAC = min(63, pal*k>>8), k = 256 (order 25: fade table[row]); (3) 0x1060b2: every point (x, -y) * (0x2000 - min(0x2000, w>>7)) >> 12 + (160, 100), if on screen add a 16x16 sprite (one of 16, cycling) by dword adds (carry) at that pixel; (4) copy A to the screen.
 // The buffer is a feedback (A depends on the previous calls); see rate.js for playing and seeking.
-import { replayer, put, word } from './rate.js';
+import { replayer, put, word, orderStart } from './rate.js';
 let D; const u32 = (u, o) => (u[o] | u[o + 1] << 8 | u[o + 2] << 16 | u[o + 3] << 24) | 0;
 const w32 = (u, o, v) => { u[o] = v; u[o + 1] = v >> 8; u[o + 2] = v >> 16; u[o + 3] = v >> 24; };
 export async function init() {
@@ -32,8 +32,9 @@ export function call(w, row, order) {
   return pal;
 }
 export const frame = out => out.set(buf.subarray(A, A + 64000));
-// Player: one call per retrace (rate.js); word 4 at the first call, at clock T0 (the 50 MIPS oracle's); order 25 starts at word ~597700, its rows are 18382 units each (both measured on that oracle).
-export const T0 = 171.9233 - 4 / 65536, W25 = 597700;
+// Player: one call per retrace (rate.js); word 4 at the first call, at clock T0 (order 24); order 25 starts at 181.0133 s of the music (libopenmpt's end: the file has no pattern for
+// that order, the original plays empty rows), its rows are 18382 units each (measured on the 50 MIPS oracle).
+export const T0 = orderStart(24), W25 = Math.round((181.0133 - T0) * 65536);
 const out = new Uint8Array(64000);
 export const show = replayer({ T0, warm: Infinity, reset, save: () => ({ buf: buf.slice(), A, B }), load: c => { buf = c.buf.slice(); A = c.A; B = c.B; }, call: k => { const w = 4 + word(k), pal = call(w, Math.min(8, Math.max(0, Math.floor((w - W25) / 18382))), w >= W25 ? 25 : 24); frame(out); return pal; } });
 export const render = (t, ctx) => put(ctx, out, show(t));

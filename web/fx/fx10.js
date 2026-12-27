@@ -4,6 +4,7 @@
 //  3. every 4x4 cell is filled by a bilinear-ish interpolation of the 4 corner coordinates (factor f = (S[mid]+0x400)>>3 / 1024): texture lookup tex[(cy>>8 & 255) * 256 + (cx>>8 & 255)];
 //  4. fade (from order 21 row 32): level -= t - previous t each frame (clamped at 0); DAC = pal * (level>>10) >> 8.
 // Pure function of t except the fade (which telescopes: level = max(0, L0 - (t - Tp))): seek is free.
+import { orderStart, ROW, DT } from './rate.js';
 let D;
 const mul = Math.imul;
 export async function init() {
@@ -52,10 +53,11 @@ export function frame(t, out) {   // t: signed 32-bit time word; out: Uint8Array
     }
   }
 }
-export const T0 = 143.2857;   // clock of the oracle's first frame (word t = 0)
+export const T0 = orderStart(20);
 export const FADE = { Tp: 701391 };   // word of the frame before the first order-21 row-32 frame (oracle20); level = max(0, 0x40000 - (w - Tp))
-export const pal6 = w => { const lv = Math.max(0, D.init[0] - Math.max(0, w - FADE.Tp)) >> 10, o = new Uint8Array(768); for (let i = 0; i < 768; i++) o[i] = (D.pal[i] * lv) >> 8; return o; };
+const FADE_PLAYER = Math.floor(96 * ROW * 65536 - DT);   // the same picture in the player: the last one before row 32 of order 21
+export const pal6 = (w, Tp = FADE.Tp) => { const lv = Math.max(0, D.init[0] - Math.max(0, w - Tp)) >> 10, o = new Uint8Array(768); for (let i = 0; i < 768; i++) o[i] = (D.pal[i] * lv) >> 8; return o; };
 export function render(t, ctx) {
   const w = Math.max(0, Math.round((t - T0) * 65536)) | 0; ctx.h = 200; frame(w, ctx.idx);
-  const p = pal6(w); for (let i = 0; i < 768; i++) ctx.pal[i] = Math.round(p[i] * 255 / 63);
+  const p = pal6(w, FADE_PLAYER); for (let i = 0; i < 768; i++) ctx.pal[i] = Math.round(p[i] * 255 / 63);
 }

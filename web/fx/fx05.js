@@ -3,7 +3,7 @@
 // screen = A/2, rows 90..159 add scroller/2 (saturating) -> A downscaled (every 2nd pixel, rows bottom-up, /2 - /2/32) and tiled 2x2 into B -> swap.
 // State accumulates (feedback + scroller position), so the player replays from the scene start. Tables from the oracle's first call (tools/export_s04_10.py -> assets/s05.bin).
 import { V, params, blit, w32, u32 } from './blob.js';
-import { replayer, put, word } from './rate.js';
+import { replayer, put, word, orderStart, rowsIn } from './rate.js';
 let D;
 export async function init() {
   const u = new Uint8Array(await (await fetch('assets/s05.bin')).arrayBuffer()), dv = new DataView(u.buffer, u.byteOffset);
@@ -84,7 +84,7 @@ export function scrollPos(w) {
   while (scrollAt.length < j + 2) scrollAt.push(scrollAt.at(-1) + (Math.round(scrollAt.length * SCROLL_STEP) >>> 14));
   return Math.floor(scrollAt[j] + (scrollAt[j + 1] - scrollAt[j]) * (w / SCROLL_STEP - j));
 }
-// Player: one call per retrace (rate.js); word 0 at clock T0 (the 50 MIPS oracle's first call); rows 9/s (fade index, 64 per order).
-export const T0 = 71.714758;
-export const show = replayer({ T0, warm: 120, reset, skip: k => params(st, D.T, word(k)), call: k => call(word(k), Math.floor(word(k) * 9 / 65536) & 63, scrollPos(word(k))) });
+// Player: one call per retrace (rate.js); word 0 at clock T0 (order 10); rows from the word (fade index, 64 per order).
+export const T0 = orderStart(10);
+export const show = replayer({ T0, warm: 120, reset, skip: k => params(st, D.T, word(k)), call: k => call(word(k), rowsIn(word(k)) & 63, scrollPos(word(k))) });
 export const render = (t, ctx) => put(ctx, scr, show(t));

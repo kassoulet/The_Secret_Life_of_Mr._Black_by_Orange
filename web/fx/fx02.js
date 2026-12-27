@@ -3,7 +3,7 @@
 // DAC = pal*fade[row]>>8 -> screen = A/2 + kk table (saturating) -> A downscaled (every 2nd pixel/row, /2) and tiled 2x2 into B -> swap A/B.
 // State accumulates (feedback), so the player replays from the scene start. Tables come from the oracle's first call (tools/export_s04_10.py -> assets/s02.bin).
 import { V, params, blit, w32 } from './blob.js';
-import { replayer, put, word } from './rate.js';
+import { replayer, put, word, orderStart, rowsIn } from './rate.js';
 let D;
 export async function init() {
   const u = new Uint8Array(await (await fetch('assets/s02.bin')).arrayBuffer()), dv = new DataView(u.buffer, u.byteOffset);
@@ -39,7 +39,7 @@ export function call(w, row) {
   [A, B] = [B, A];
   return pal;
 }
-// Player: one call per retrace (rate.js); word 0 at clock T0 (the 50 MIPS oracle's first call); rows 9/s (fade index, 64 per order).
-export const T0 = 28.75844;
-export const show = replayer({ T0, warm: 120, reset, skip: k => params(st, D.T, word(k)), call: k => call(word(k), Math.floor(word(k) * 9 / 65536) & 63) });
+// Player: one call per retrace (rate.js); word 0 at clock T0 (order 4); rows from the word (fade index, 64 per order).
+export const T0 = orderStart(4);
+export const show = replayer({ T0, warm: 120, reset, skip: k => params(st, D.T, word(k)), call: k => call(word(k), rowsIn(word(k)) & 63) });
 export const render = (t, ctx) => put(ctx, scr, show(t));

@@ -2,7 +2,7 @@
 // by w*0x80 (wrap at 16 bit), the depth gets + (x^2+y^2)>>14 + an offset that drifts in order 9 from row 0x30, and the buffer is shown through a 16 KB colour table (buffer<<8 | picture).
 // Feedback buffer -> replayed from the scene start. Tables come from the oracle's first call (tools/export_s03_04.py -> assets/s04.bin).
 import { PAD, SZ, project, blur } from './cloud.js';
-import { replayer, put, word } from './rate.js';
+import { replayer, put, word, orderStart, rowsIn } from './rate.js';
 let T, pts, pic, tab, pal0, acc0, b300, A, B, acc, b30;
 export const scr = new Uint8Array(64000);
 export async function init() {
@@ -21,9 +21,9 @@ export function call(w, order, row) {
   for (let i = 0; i < 64000; i++) scr[i] = tab[A[PAD + i] << 8 | pic[i]];
   return pal0;
 }
-// Player: one call per retrace (rate.js); word 0 at clock T0 (the 50 MIPS oracle's first call); order/row derived from the word (9 rows/s, 64 rows per order).
-export const T0 = 57.3777;
-const at = k => { const w = word(k), r = Math.floor(w * 9 / 65536); return [w, 8 + (r >> 6), r & 63]; };
+// Player: one call per retrace (rate.js); word 0 at clock T0 (order 8); order/row derived from the word (rate.js, 64 rows per order).
+export const T0 = orderStart(8);
+const at = k => { const w = word(k), r = rowsIn(w); return [w, 8 + (r >> 6), r & 63]; };
 export const skip = k => drift(...at(k));
 export const show = replayer({ T0, warm: Infinity, reset, save: () => ({ A: A.slice(), B: B.slice(), acc, b30 }), load: c => { A = c.A.slice(); B = c.B.slice(); acc = c.acc; b30 = c.b30; }, skip, call: k => call(...at(k)) });
 export const render = (t, ctx) => put(ctx, scr, show(t));

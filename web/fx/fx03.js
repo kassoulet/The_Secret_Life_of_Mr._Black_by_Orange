@@ -2,7 +2,7 @@
 // by the time word, splatted into a feedback buffer, blurred with decay (0x100856 / 0x101053), shown as buffer + picture (dword add with carry between bytes) with a time-driven palette.
 // State accumulates (feedback buffer), so the player replays from the scene start. Tables come from the oracle's first call (tools/export_s03_04.py -> assets/s03.bin).
 import { PAD, SZ, project, blur } from './cloud.js';
-import { replayer, put, word } from './rate.js';
+import { replayer, put, word, orderStart } from './rate.js';
 let T, pts, pic, zadd, A, B;
 export const scr = new Uint8Array(64000);
 export async function init() {
@@ -26,7 +26,7 @@ export function call(w) {
   }
   return pal;
 }
-// Player: one call per retrace (rate.js); word 0 at clock T0 (the 50 MIPS oracle's first call).
-export const T0 = 43.1199;
+// Player: one call per retrace (rate.js); word 0 at clock T0 (order 6).
+export const T0 = orderStart(6);
 export const show = replayer({ T0, warm: Infinity, reset, save: () => ({ A: A.slice(), B: B.slice() }), load: c => { A = c.A.slice(); B = c.B.slice(); }, call: k => call(word(k)) });
 export const render = (t, ctx) => put(ctx, scr, show(t));

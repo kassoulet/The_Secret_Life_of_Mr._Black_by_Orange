@@ -19,23 +19,23 @@ JavaScript port in `web/fx/`; "bit-exact" always means "0 differing pixels / DAC
 
 ## 1. Timeline
 
-| scene (port) | orders | start (s, oracle clock) | frame fn | what you see | seek class |
+| scene (port) | orders | start (s of music) | frame fn | what you see | seek class |
 |---|---|---|---|---|---|
 | fx00 intro | 0-1 | 0 | 0x10275f | noisy blue/white picture fading in, 320x400 | replay from 0 |
-| fx01 eye warp + cards | 2-3 | 14.45 | 0x103d67 | warped eye picture, flashing photo cards, credits | pure f(w,order,row) |
-| fx02 green rings | 4-5 | 28.76 | 0x102ce6 | blob rings with feedback | replay from scene start |
-| fx03 particle cloud | 6-7 | 43.12 | 0x100b9c | white particle cloud + barcode strip | replay |
-| fx04 particle ring | 8-9 | 57.38 | 0x1010e8 | red/orange ring around a dark hole | replay |
-| fx05 spiral + pi | 10-11 | 71.71 | 0x10314d | blob spiral, scrolling digits of pi | replay |
-| fx06 light trails | 12-14 | 86.05 | 0x101834 | swirling trail "flowers" | last 700 calls |
-| fx07 picture | 15 | 107.48 | none | still picture `cncd.scx` | static |
-| fx08 photo + ghost | 16-17 | 114.61 | 0x103807 | panned photo, ghost silhouette fading in | pure f(t) |
-| fx09 wire-frame room | 18-19 | 128.97 | 0x1054bf | rotating wire-frame room over a picture | pure f(t) |
-| fx10 eye zoom | 20-21 | 143.29 | 0x105960 | zoomed/warped eye, fade | pure f(t) |
-| fx11 starburst | 22-23 | 157.60 | 0x101d10 | white starburst with colour trails | last 400 calls |
-| fx12 blur dots | 24-25 | 171.92 | 0x106263 | 645 dots blur-fading, final fade | replay |
+| fx01 eye warp + cards | 2-3 | 14.32 | 0x103d67 | warped eye picture, flashing photo cards, credits | pure f(w,order,row) |
+| fx02 green rings | 4-5 | 28.64 | 0x102ce6 | blob rings with feedback | replay from scene start |
+| fx03 particle cloud | 6-7 | 42.96 | 0x100b9c | white particle cloud + barcode strip | replay |
+| fx04 particle ring | 8-9 | 57.28 | 0x1010e8 | red/orange ring around a dark hole | replay |
+| fx05 spiral + pi | 10-11 | 71.60 | 0x10314d | blob spiral, scrolling digits of pi | replay |
+| fx06 light trails | 12-14 | 85.92 | 0x101834 | swirling trail "flowers" | last 700 calls |
+| fx07 picture | 15 | 107.40 | none | still picture `cncd.scx` | static |
+| fx08 photo + ghost | 16-17 | 114.56 | 0x103807 | panned photo, ghost silhouette fading in | pure f(t) |
+| fx09 wire-frame room | 18-19 | 128.88 | 0x1054bf | rotating wire-frame room over a picture | pure f(t) |
+| fx10 eye zoom | 20-21 | 143.20 | 0x105960 | zoomed/warped eye, fade | pure f(t) |
+| fx11 starburst | 22-23 | 157.52 | 0x101d10 | white starburst with colour trails | last 400 calls |
+| fx12 blur dots | 24-25 | 171.84 | 0x106263 | 645 dots blur-fading, final fade | replay |
 
-(Start times are the order-change clocks of the Unicorn run, `web/timetable.js`; the original ends with `int 21h/4Ch` at 183.3 s.)
+(Start times are the first rows of the orders as libopenmpt plays them, `web/timetable.js`; the original ends with `int 21h/4Ch` at 183.3 s.)
 
 ## 2. Shared building blocks
 

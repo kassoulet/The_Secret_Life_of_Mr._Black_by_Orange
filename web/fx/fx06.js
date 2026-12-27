@@ -2,7 +2,7 @@
 // Tables and the initial variables come from the oracle's first call (tools/export_s06_11.py -> assets/s06.bin).
 import { PAD, SZ, frame, blur } from './trail.js';
 const im = Math.imul;
-import { replayer, put, word } from './rate.js';
+import { replayer, put, word, orderStart } from './rate.js';
 let T, st0, tab, pic, pal0, A, B, st;
 export const scr = new Uint8Array(64000);
 export async function init() {
@@ -25,8 +25,8 @@ function turn(w) {
   st.s5f4 = S(w >> 10); st.s5f8 = S(im(w, -3) >> 10); st.s5fc = S(im(w, 2) >> 10);
   st.s604 = (st.s604 + im(d, st.s5f8)) | 0; st.s600 = (st.s600 + im(d, st.s5f4)) | 0; st.s608 = (st.s608 + im(d, st.s5fc)) | 0; st.prev = w; st.s638 = 0x7ff;
 }
-// Player: one call per retrace (rate.js); the time word runs backwards here: -1 at clock T0 (the 50 MIPS oracle's first call), then -65536/s.
-export const T0 = 86.0546;
+// Player: one call per retrace (rate.js); the time word runs backwards here: -1 at clock T0 (order 12), then -65536/s.
+export const T0 = orderStart(12);
 export const skip = k => turn(-1 - word(k));
 export const show = replayer({ T0, warm: 700, reset, save: () => ({ A: A.slice(), B: B.slice(), st: { ...st } }), load: c => { A = c.A.slice(); B = c.B.slice(); st = { ...c.st }; }, skip, call: k => call(-1 - word(k)) });
 export const render = (t, ctx) => put(ctx, scr, show(t));

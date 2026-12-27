@@ -3,7 +3,7 @@
 //   ctx = {fb: Uint8Array(128000) palette indices (first 320*ctx.h used; ctx.h = 200 unless the effect sets 400), pal: Uint8Array(768) RGB 8-bit (0..255; scale 6-bit VGA values *255/63 yourself),
 //          order, row (S3M position, from libopenmpt), t (music seconds, absolute)}. render fills ctx.fb and ctx.pal in place.
 import { FX, DUR, fxAt, fmt, displaySize } from './timetable.js';
-import { HZ, tick } from './fx/rate.js';
+import { HZ, RATE, tick } from './fx/rate.js';
 import { PlayClock } from './playclock.js';
 const $ = id => document.getElementById(id);
 const cvs = $('c'), g = cvs.getContext('2d');
@@ -39,7 +39,7 @@ function draw(t) {
 }
 async function initAudio() {
   const { ChiptuneJsPlayer } = await import('./vendor/chiptune3.js');
-  ac = new AudioContext(); cp = new ChiptuneJsPlayer({ context: ac, repeatCount: 0, interpolationFilter: 8 });
+  ac = new AudioContext({ sampleRate: RATE }); cp = new ChiptuneJsPlayer({ context: ac, repeatCount: 0, interpolationFilter: 8 });
   cp.gain.connect(ac.destination);
   await new Promise(r => cp.onInitialized(r));
   const buf = await (await fetch('kusi.it')).arrayBuffer();

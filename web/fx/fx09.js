@@ -5,6 +5,7 @@
 //  edge (a,b): z += [0x214b06] (zc); order by z; z2 <= 1: skipped; z1 <= 1: clipped to z = 1 (fraction ((y2-y1)<<8)/(z2-z1)); project x = (x<<14)/(z+0x401) + 0xa000, y = ... + 0x6400 (8.8 fixed);
 //  line 0x10507e: n = max(|dx|,|dy|)>>8 steps of (d<<4)/n, position >>12 (sar), splat = saturating (<0x37) add of 4/8 on 12 bytes around the pixel, per-pixel clip unless both ends are inside;
 //  display: out = T[(line << 8) | picture] (0x214ae0 shade table).
+import { orderStart } from './rate.js';
 let D;
 export async function init(a) {
   const u = new Uint8Array(await (await fetch('assets/s18.bin')).arrayBuffer()), dv = new DataView(u.buffer, u.byteOffset);
@@ -55,6 +56,6 @@ export function frame(t, out) {   // t: signed 32-bit time word; out: Uint8Array
   }
   for (let i = 0; i < 64000; i++) out[i] = T[L[i] << 8 | bg[i]];
 }
-// Time word = IMS timer since the scene started (65536/s; the oracle's first frame has t = 1, orders 18 starts at clock 128.97 s): word = (music t - T0) * 65536.
-export const T0 = 128.97;
+// Time word = IMS timer since the scene started (65536/s; the oracle's first frame has t = 1, order 18): word = (music t - T0) * 65536.
+export const T0 = orderStart(18);
 export function render(t, ctx) { ctx.h = 200; frame(Math.max(0, Math.round((t - T0) * 65536)) | 0, ctx.idx); for (let i = 0; i < 768; i++) ctx.pal[i] = Math.round(D.pal[i] * 255 / 63); }

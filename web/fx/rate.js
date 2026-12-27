@@ -1,6 +1,10 @@
 // The picture rate: one call of a scene's frame function per vertical retrace of VGA mode 13h (25.175 MHz / (800 x 449) = 70.086 Hz), which is what the original does on a CPU that
 // finishes a frame inside one retrace period (every frame function has a single 0x3da wait; re/oracle70.py). All pictures lie on one global grid: picture n = music time n / HZ.
 export const HZ = 25175000 / (800 * 449);
+// The music: speed 6 at 134 BPM from the first row to the end of order 23. libopenmpt makes a tick a whole number of samples, 895 at 48 kHz (the player's AudioContext has that rate).
+export const RATE = 48000, ROW = 6 * Math.floor(RATE * 2.5 / 134) / RATE;
+export const orderStart = order => order * 64 * ROW;             // seconds; the original changes scene when the player reaches an order (0x1002f0)
+export const rowsIn = w => Math.floor(w / 65536 / ROW + 1e-6);   // whole rows in a time word counted from a scene's start
 export const DT = 65536 / HZ;                                    // time word units (65536/s) per picture
 export const tick = t => Math.floor(t * HZ + 1e-6);              // number of the picture shown at music time t
 export const firstTick = t0 => Math.ceil(t0 * HZ - 1e-6);        // first picture of a scene that starts at t0
