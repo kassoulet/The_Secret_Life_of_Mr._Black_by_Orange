@@ -793,9 +793,10 @@ order; oracle = the original code under Unicorn).</li>
 the machine; the oracle's clock is a model (20 ns/instruction + 1
 us/port access). The player derives the time word from the music clock
 and makes one call per retrace of a 70.086 Hz screen, as the original
-does on a CPU that finishes a frame inside one retrace period;
-<em>when</em> a scene starts is approximate. Checked at that rate too
-(<code>re/oracle70.py</code>, <code>re/check70.mjs</code>).</li>
+does on a CPU that finishes a frame inside one retrace period. A scene
+starts at the first picture after its order begins in the module as
+libopenmpt plays it (<code>web/fx/rate.js</code>). Checked at that rate
+too (<code>re/oracle70.py</code>, <code>re/check70.mjs</code>).</li>
 <li>The intro's scroll branch is ported but never fires in the oracle
 (untested). Scene 5's first blob reads live memory. The sync of
 libopenmpt to IMS is approximate.</li>

@@ -205,7 +205,7 @@ data object, exported to `web/assets/s18.bin`), the **8x8-pixel cells of grids**
 
 * **Pixels of a frame: exact** for all 13 scenes, *given the original's own inputs for that frame* (time word, row, order; oracle = the original code under Unicorn).
 * **Timing is not**: the original's frame times depend on the machine; the oracle's clock is a model (20 ns/instruction + 1 us/port access). The player derives the time word from the
-  music clock and makes one call per retrace of a 70.086 Hz screen, as the original does on a CPU that finishes a frame inside one retrace period; *when* a scene starts is approximate.
+  music clock and makes one call per retrace of a 70.086 Hz screen, as the original does on a CPU that finishes a frame inside one retrace period. A scene starts at the first picture after its order begins in the module as libopenmpt plays it (`web/fx/rate.js`).
   Checked at that rate too (`re/oracle70.py`, `re/check70.mjs`).
 * The intro's scroll branch is ported but never fires in the oracle (untested). Scene 5's first blob reads live memory. The sync of libopenmpt to IMS is approximate.
 * Scenes 6 and 11 count `w` downwards in the original; the port reproduces that.
